@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'homepage.dart'; // Diubah untuk mengarahkan ke HomePage
+import 'homepage.dart';
 
 class AuthSplashScreen extends StatefulWidget {
   const AuthSplashScreen({super.key});
@@ -46,7 +47,9 @@ class _AuthSplashScreenState extends State<AuthSplashScreen>
   // URL BACKEND LARAVEL (OTOMATIS SESUAI PLATFORM)
   String get baseUrl {
     if (kIsWeb) return 'http://localhost:8000/api';
-    if (defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:8000/api';
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:8000/api';
+    }
     return 'http://localhost:8000/api';
   }
 
@@ -152,11 +155,13 @@ class _AuthSplashScreenState extends State<AuthSplashScreen>
         body: jsonEncode({
           'email': inputEmail,
           'password': inputPassword,
-          'name': inputEmail.split('@')[0], // Mengisi kolom name otomatis
+          'name': inputEmail.split('@')[0],
         }),
       );
 
-      final data = jsonDecode(response.body);
+      final Map<String, dynamic> data = response.body.isNotEmpty
+          ? Map<String, dynamic>.from(jsonDecode(response.body))
+          : <String, dynamic>{};
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         if (!mounted) return;
@@ -165,8 +170,8 @@ class _AuthSplashScreenState extends State<AuthSplashScreen>
           // JIKA BERHASIL DAFTAR (DATA BERHASIL MASUK KE MYSQL DATABASE)
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Row(
-                children: const [
+              content: const Row(
+                children: [
                   Icon(Icons.check_circle_rounded, color: Colors.white),
                   SizedBox(width: 10),
                   Expanded(
@@ -186,17 +191,26 @@ class _AuthSplashScreenState extends State<AuthSplashScreen>
           );
 
           setState(() {
-            _isLogin = true; // Pindah tab ke Masuk
+            _isLogin = true;
           });
         } else {
-          // JIKA BERHASIL LOGIN -> PINDAH KELANGSUNG KE HOMEPAGE
+          // SIMPAN NAMA & EMAIL USER YANG BARU SAJA LOGIN KE USER SESSION
+          UserSession.setFromApi(data, fallbackEmail: inputEmail);
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Row(
-                children: const [
-                  Icon(Icons.check_circle_outline_rounded, color: Colors.white),
-                  SizedBox(width: 10),
-                  Text('Berhasil masuk! Selamat datang.'),
+                children: [
+                  const Icon(
+                    Icons.check_circle_outline_rounded,
+                    color: Colors.white,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Berhasil masuk! Selamat datang, ${UserSession.name}.',
+                    ),
+                  ),
                 ],
               ),
               backgroundColor: Colors.green,
@@ -207,16 +221,20 @@ class _AuthSplashScreenState extends State<AuthSplashScreen>
             ),
           );
 
-          Navigator.pushReplacement(
-            context,
+          if (!mounted) return;
+          Navigator.of(context).pushReplacement(
             MaterialPageRoute(
-              builder: (context) => const HomePage(), // Diubah ke HomePage
+              builder: (_) => HomePage(
+                userName: UserSession.name,
+                userEmail: UserSession.email,
+              ),
             ),
           );
         }
       } else {
         if (!mounted) return;
-        String errorMessage = data['message'] ?? 'Terjadi kesalahan';
+        String errorMessage =
+            data['message']?.toString() ?? 'Terjadi kesalahan';
         if (data['errors'] != null) {
           errorMessage = data['errors'].toString();
         }
@@ -236,7 +254,9 @@ class _AuthSplashScreenState extends State<AuthSplashScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal terhubung ke Laravel API. Pastikan php artisan serve jalan! ($e)'),
+          content: Text(
+            'Gagal terhubung ke Laravel API. Pastikan php artisan serve jalan! ($e)',
+          ),
           backgroundColor: Colors.redAccent,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(

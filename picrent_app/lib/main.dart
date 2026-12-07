@@ -7,18 +7,27 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import 'onboarding_screen.dart';
-import 'auth_splash_screen.dart';
+import 'homepage.dart';
+import 'sewa_kamera_page.dart';
+import 'sewa_lensa_page.dart';
+import 'fotografer_page.dart';
+import 'videografer_page.dart';
+import 'item_list_screen.dart' as item_pages;
+
+// ============================================================
+// MAIN
+// ============================================================
 
 void main() {
-  runApp(const PicRentApp());
+  runApp(const MyApp());
 }
 
 // ============================================================
 // APP
 // ============================================================
 
-class PicRentApp extends StatelessWidget {
-  const PicRentApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,19 +37,50 @@ class PicRentApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6366F1),
+          seedColor: const Color(0xFF6038E8),
         ),
-        scaffoldBackgroundColor: const Color(0xFFF7F8FC),
+        scaffoldBackgroundColor: const Color(0xFFF8F7FC),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFF7F8FC),
-          foregroundColor: Color(0xFF111827),
+          backgroundColor: Color(0xFFF8F7FC),
+          foregroundColor: Color(0xFF19172A),
           elevation: 0,
         ),
         fontFamily: 'Roboto',
       ),
 
-      // ONBOARDING MUNCUL PERTAMA
+      // Onboarding tetap menjadi halaman pertama aplikasi.
       home: const OnboardingScreen(),
+
+      // Halaman-halaman utama PicRent.
+      routes: {
+        '/home': (context) => const HomePage(),
+        '/sewa-kamera': (context) => const SewaKameraPage(),
+        '/sewa-lensa': (context) => const SewaLensaPage(),
+        '/fotografer': (context) => const FotograferPage(),
+        '/videografer': (context) => const VideograferPage(),
+      },
+
+      // Route daftar kamera menerima kata kunci dari HomePage.
+      onGenerateRoute: (settings) {
+        if (settings.name == '/items') {
+          final query = settings.arguments is String
+              ? settings.arguments as String
+              : '';
+
+          return MaterialPageRoute(
+            settings: settings,
+            builder: (context) => item_pages.ItemListScreen(
+              initialQuery: query,
+            ),
+          );
+        }
+
+        return null;
+      },
+
+      onUnknownRoute: (settings) => MaterialPageRoute(
+        builder: (context) => const OnboardingScreen(),
+      ),
     );
   }
 }
@@ -65,8 +105,7 @@ class Item {
   });
 
   factory Item.fromJson(Map<String, dynamic> json) {
-    final dynamic rawPrice =
-        json['price'] ?? json['harga'] ?? 0;
+    final dynamic rawPrice = json['price'] ?? json['harga'] ?? 0;
 
     num parsedPrice = 0;
 
@@ -82,10 +121,7 @@ class Item {
     }
 
     return Item(
-      id: int.tryParse(
-            json['id']?.toString() ?? '',
-          ) ??
-          0,
+      id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
       name: (
         json['name'] ??
         json['nama'] ??
@@ -150,8 +186,7 @@ class ApiService {
         return [];
       }
 
-      final dynamic decoded =
-          jsonDecode(response.body);
+      final dynamic decoded = jsonDecode(response.body);
 
       if (decoded is List) {
         return decoded
@@ -223,12 +258,10 @@ class ItemListScreen extends StatefulWidget {
   const ItemListScreen({super.key});
 
   @override
-  State<ItemListScreen> createState() =>
-      _ItemListScreenState();
+  State<ItemListScreen> createState() => _ItemListScreenState();
 }
 
-class _ItemListScreenState
-    extends State<ItemListScreen> {
+class _ItemListScreenState extends State<ItemListScreen> {
   final ApiService _apiService = ApiService();
 
   late Future<List<Item>> _itemsFuture;
@@ -355,13 +388,11 @@ class _ItemListScreenState
                 width: 80,
                 height: 80,
                 color: const Color(0xFFF0F2FF),
-                child: imageUrl != null &&
-                        imageUrl.isNotEmpty
+                child: imageUrl != null && imageUrl.isNotEmpty
                     ? Image.network(
                         imageUrl,
                         fit: BoxFit.cover,
-                        errorBuilder:
-                            (context, error, stackTrace) {
+                        errorBuilder: (context, error, stackTrace) {
                           return const Icon(
                             Icons.camera_alt_rounded,
                             size: 35,
@@ -379,8 +410,7 @@ class _ItemListScreenState
             const SizedBox(width: 14),
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     item.name,
@@ -461,8 +491,7 @@ class _ItemListScreenState
       body: FutureBuilder<List<Item>>(
         future: _itemsFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return _buildLoading();
           }
 
@@ -476,13 +505,10 @@ class _ItemListScreenState
             return RefreshIndicator(
               onRefresh: _refreshItems,
               child: ListView(
-                physics:
-                    const AlwaysScrollableScrollPhysics(),
+                physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   SizedBox(
-                    height:
-                        MediaQuery.of(context).size.height *
-                            0.65,
+                    height: MediaQuery.of(context).size.height * 0.65,
                     child: _buildEmpty(),
                   ),
                 ],
@@ -493,8 +519,7 @@ class _ItemListScreenState
           return RefreshIndicator(
             onRefresh: _refreshItems,
             child: ListView.builder(
-              physics:
-                  const AlwaysScrollableScrollPhysics(),
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(
                 16,
                 12,
