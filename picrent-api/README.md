@@ -1,17 +1,79 @@
-# picrent_app
+# PicRent – Backend API
 
-A new Flutter project.
+Direktori ini berisi proyek backend PicRent yang menggunakan Laravel sebagai framework pengembangan sisi server.
 
-## Getting Started
+## Teknologi
 
-This project is a starting point for a Flutter application.
+- PHP 8.3
+- Laravel 13
+- Laravel Sanctum
+- Composer
+- PHPUnit
 
-A few resources to get you started if this is your first Flutter project:
+## Struktur Direktori
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```text
+picrent-api/
+├── app/
+├── bootstrap/
+├── config/
+├── database/
+├── public/
+├── resources/
+├── routes/
+├── storage/
+├── tests/
+├── artisan
+├── composer.json
+├── composer.lock
+└── README.md
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Instalasi
+
+Pastikan PHP, Composer, dan kebutuhan Laravel telah tersedia.
+
+Jalankan:
+
+```bash
+composer install
+```
+
+Salin konfigurasi lingkungan:
+
+```bash
+cp .env.example .env
+```
+
+Buat application key:
+
+```bash
+php artisan key:generate
+```
+
+Sesuaikan konfigurasi database pada file `.env`.
+
+Jalankan migrasi apabila konfigurasi database sudah siap:
+
+```bash
+php artisan migrate
+```
+
+Jalankan server pengembangan:
+
+```bash
+php artisan serve
+```
+
+## Pengujian
+
+Untuk menjalankan pengujian backend:
+
+```bash
+php artisan test
+```
+
+## Catatan
+
+Konfigurasi database, kredensial, dan informasi rahasia tidak boleh dimasukkan ke repository publik. Gunakan file `.env.example` sebagai contoh konfigurasi tanpa nilai rahasia.
+
