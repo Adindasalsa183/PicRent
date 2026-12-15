@@ -1,17 +1,76 @@
-# picrent_app
+# PicRent – Aplikasi Penyewaan Kamera
 
-A new Flutter project.
+PicRent merupakan aplikasi penyewaan perlengkapan fotografi dan videografi berbasis Flutter. Aplikasi ini dikembangkan untuk memudahkan pengguna dalam mencari dan menyewa kamera, lensa, serta layanan fotografer dan videografer.
 
-## Getting Started
+## Teknologi yang Digunakan
 
-This project is a starting point for a Flutter application.
+- Flutter sebagai framework pengembangan aplikasi.
+- Dart sebagai bahasa pemrograman.
+- HTTP untuk komunikasi dengan API.
+- Video Player untuk menampilkan video promosi.
+- QR Flutter untuk menampilkan kode QR pembayaran.
+- PHP dan Laravel sebagai teknologi backend.
 
-A few resources to get you started if this is your first Flutter project:
+## Fitur Aplikasi
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. Autentikasi pengguna.
+2. Halaman utama aplikasi.
+3. Katalog penyewaan kamera.
+4. Katalog penyewaan lensa.
+5. Layanan fotografer dan videografer.
+6. Detail produk dan informasi penyewaan.
+7. Proses checkout.
+8. Pembayaran QRIS dan tunai.
+9. Riwayat penyewaan.
+10. Komunikasi dengan admin.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Struktur Direktori
+
+```text
+picrent_app/
+├── android/
+├── assets/
+│   ├── images/
+│   └── videos/
+├── ios/
+├── lib/
+├── linux/
+├── macos/
+├── test/
+├── web/
+├── windows/
+├── api_booking.php
+├── api_riwayat_rental.php
+├── catalog_api.php
+├── catalog_items.sql
+├── kasir.php
+├── pubspec.yaml
+└── README.md
+```
+
+## Instalasi dan Menjalankan Aplikasi
+
+1. Pastikan Flutter dan Dart sudah terpasang.
+2. Buka terminal pada direktori `picrent_app`.
+3. Jalankan perintah:
+
+```bash
+flutter pub get
+```
+
+4. Periksa perangkat yang tersedia:
+
+```bash
+flutter devices
+```
+
+5. Jalankan aplikasi:
+
+```bash
+flutter run
+```
+
+## Pengembangan
+
+Aplikasi dikembangkan menggunakan pendekatan pemisahan halaman dan komponen agar pengembangan serta pemeliharaan kode lebih mudah dilakukan.
+
